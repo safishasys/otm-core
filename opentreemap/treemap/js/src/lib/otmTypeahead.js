@@ -338,11 +338,13 @@ var create = exports.create = function(options) {
         getGeocodeDatum: function(val, cb) {
             if (geocoderEngine) {
                 geocoderEngine.initialize().done(function() {
-                    geocoderEngine.search($input.val(), $.noop, function(datums) {
+                    geocoderEngine.search(val || $input.val(), $.noop, function(datums) {
                         if (datums.length > 0) {
                             lastSelection = datums[0].text;
                             $input.data('datum', datums[0]);
                             cb(datums[0]);
+                        } else {
+                            cb(null);
                         }
                     });
                 });

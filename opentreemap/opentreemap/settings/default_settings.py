@@ -4,6 +4,9 @@ from omgeo import postprocessors
 # Django settings for opentreemap project.
 OTM_VERSION = 'dev'
 API_VERSION = 'v0.1'
+BRAND_NAME = 'Climate Frontiers'
+BRAND_TEAM_NAME = 'Climate Frontiers Team'
+DEFAULT_LOGO_PATH = 'img/logo.png'
 
 FEATURE_BACKEND_FUNCTION = None
 USER_ACTIVATION_FUNCTION = None

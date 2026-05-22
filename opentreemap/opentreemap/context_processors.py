@@ -43,7 +43,7 @@ def global_settings(request):
     if hasattr(request, 'instance') and request.instance.logo:
         logo_url = request.instance.logo.url
     else:
-        logo_url = settings.STATIC_URL + "img/logo.png"
+        logo_url = settings.STATIC_URL + settings.DEFAULT_LOGO_PATH
 
     try:
         comment_file_path = finders.find('version.txt')
@@ -79,6 +79,8 @@ def global_settings(request):
         'last_instance': last_instance,
         'last_effective_instance_user': last_effective_instance_user,
         'logo_url': logo_url,
+        'brand_name': settings.BRAND_NAME,
+        'brand_team_name': settings.BRAND_TEAM_NAME,
         'header_comment': header_comment,
         'term': term,
         'embed': request_is_embedded(request),

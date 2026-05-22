@@ -96,15 +96,25 @@ function init(options) {
             geocoder: true,
             geocoderBbox: config.instance.extent
         }),
-        geocodedLocationStream = geocoderUi({
+        geocoder = geocoderUi({
             locationTypeahead: addressTypeahead,
             searchButton: '.geocode',
             forStorage: true
-        }).geocodedLocationStream;
+        }),
+        geocodedLocationStream = geocoder.geocodedLocationStream,
+        geocodeSearchInProgress = false;
+
+    geocoder.triggerSearchStream.onValue(function () {
+        geocodeSearchInProgress = true;
+        $geocodeError.hide();
+    });
 
     geocodedLocationStream.onValue(onLocationChosen);
     geocodedLocationStream.onError(function () {
-        $geocodeError.show();
+        if (geocodeSearchInProgress) {
+            $geocodeError.show();
+            geocodeSearchInProgress = false;
+        }
     });
 
     var markerMoveStream = plotMarker.moveStream.filter(options.inMyMode);
@@ -174,6 +184,9 @@ function init(options) {
         stepControls.enableNext(indexOfSetLocationStep, false);
         $placeMarkerMessage.show();
         $moveMarkerMessage.hide();
+        $geocodeError.hide();
+        $geolocateError.hide();
+        $pointInStreamError.hide();
     }
 
     function setAddFeatureUrl(url) {
@@ -202,18 +215,99 @@ function init(options) {
 
     function pointInMap(latLng) {
         var polysForPoint = leafletPip.pointInLayer(latLng, boundsGeoJson, true);
-        return polysForPoint.length > 0;
+        return polysForPoint.length > 0 || pointInGeoJson(latLng, config.instance.bounds);
+    }
+
+    function pointInGeoJson(latLng, geometry) {
+        if (!geometry) {
+            return false;
+        } else if (geometry.type === 'Polygon') {
+            return pointInPolygon(latLng, geometry.coordinates);
+        } else if (geometry.type === 'MultiPolygon') {
+            return _.some(geometry.coordinates, function(polygon) {
+                return pointInPolygon(latLng, polygon);
+            });
+        } else {
+            return false;
+        }
+    }
+
+    function pointInPolygon(latLng, polygon) {
+        var outerRing = polygon[0],
+            holes = polygon.slice(1);
+
+        return pointInRing(latLng, outerRing) &&
+            !_.some(holes, function(hole) {
+                return pointInRing(latLng, hole);
+            });
+    }
+
+    function pointInRing(latLng, ring) {
+        var x = latLng.lng,
+            y = latLng.lat,
+            inside = false,
+            i,
+            j,
+            xi,
+            yi,
+            xj,
+            yj,
+            intersects;
+
+        for (i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            xi = ring[i][0];
+            yi = ring[i][1];
+            xj = ring[j][0];
+            yj = ring[j][1];
+            intersects = ((yi > y) !== (yj > y)) &&
+                (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+            if (intersects) {
+                inside = !inside;
+            }
+        }
+
+        return inside;
     }
 
     function onLocationChosen(latLng) {
         // User has chosen an initial location via geocode or geolocate.
-        // Show the marker (zoomed and centered), and let them drag it.
-        // Show a message so they know the marker must be moved to continue.
+        // Show the marker (zoomed and centered), and let them drag it if the
+        // geocoded point needs precision adjustment.
+        latLng = normalizeLatLng(latLng);
+
+        if (!pointInMap(latLng)) {
+            stepControls.enableNext(indexOfSetLocationStep, false);
+            $placeMarkerMessage.show();
+            $moveMarkerMessage.hide();
+            $pointInStreamError.show();
+            $geocodeError.hide();
+            $geolocateError.hide();
+            geocodeSearchInProgress = false;
+            return;
+        }
+
         mapManager.setCenterLL(latLng);
         plotMarker.place(U.lonLatToWebMercator(latLng.lng, latLng.lat));
-        requireMarkerDrag();
+        plotMarker.enableMoving();
+        stepControls.enableNext(indexOfSetLocationStep, true);
+        $placeMarkerMessage.hide();
+        $moveMarkerMessage.show();
+        $pointInStreamError.hide();
         $geocodeError.hide();
         $geolocateError.hide();
+        geocodeSearchInProgress = false;
+    }
+
+    function normalizeLatLng(latLng) {
+        var lat = parseFloat(latLng.lat),
+            lng = parseFloat(latLng.lng);
+
+        if ((lat < -90 || lat > 90 || lng < -180 || lng > 180) &&
+                !_.isNaN(lat) && !_.isNaN(lng)) {
+            return U.webMercatorToLeafletLatLng(lng, lat);
+        }
+
+        return latLng;
     }
 
     function requireMarkerDrag() {

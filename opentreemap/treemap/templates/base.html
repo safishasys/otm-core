@@ -10,7 +10,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>{% block title %}OpenTreeMap{% block instance_title %}{% endblock %}{% block page_title %}{% endblock %}{% endblock title %}</title>
+    <title>{% block title %}{{ brand_name }}{% block instance_title %}{% endblock %}{% block page_title %}{% endblock %}{% endblock title %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" type="image/png" href="/favicon.png" />
     {% block application_css %}
@@ -161,7 +161,7 @@
         {% block logo %}
         <div class="logo">
           <a href="{% if last_instance %}{% url 'map' instance_url_name=last_instance.url_name %}{% else %}/{% endif %}"
-            ><img id="site-logo" src="{{ logo_url }}" alt="OpenTreeMap">
+            ><img id="site-logo" src="{{ logo_url }}" alt="{{ brand_name }}">
           </a>
         </div>
         {% endblock logo %}

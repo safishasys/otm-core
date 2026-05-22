@@ -1,4 +1,4 @@
-# OpenTreeMap 2 Prototypes
+# Climate Frontiers Prototypes
 
 ## How to use these files
 This folder uses the compiled static directory in `/opentreemap/treemap/` for styling and other files. You'll need to add that directory here for images and styling. For the sake of simplicity, I've just been running this using a simple Python server to view/edit these pages.

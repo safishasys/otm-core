@@ -5,9 +5,9 @@
 <div class="content login-signup">
   <div class="well login-signup-panel">
     <legend>{% trans "Thanks for activating your account" %}</legend>
-    <p>{% trans "Your OpenTreeMap account has been confirmed. Login to start exploring trees near you." %}</p>
+    <p>{% blocktrans %}Your {{ brand_name }} account has been confirmed. Login to start exploring trees near you.{% endblocktrans %}</p>
     <p class="text-center margin-top">
-        <a href="{% url 'auth_login' %}" class="btn btn-primary btn-lg">Login to OpenTreeMap</a>
+        <a href="{% url 'auth_login' %}" class="btn btn-primary btn-lg">{% blocktrans %}Login to {{ brand_name }}{% endblocktrans %}</a>
     </p>
   </div>
 </div>

@@ -53,6 +53,7 @@ module.exports = function (options) {
     };
 
     function getDatum() {
+        locationTypeahead.autocomplete();
         var datum = locationTypeahead.getDatum();
         if (datum) {
             if (datum.magicKey) {
@@ -63,8 +64,21 @@ module.exports = function (options) {
                 return false;
             }
         } else if ($(locationTypeahead.input).val()) {
-            // Input could not be autocompleted
-            return new Bacon.Error(config.geocoder.errorString);
+            // Input could not be autocompleted from the already-loaded menu.
+            // Ask the geocoder for its best suggestion so typed addresses can
+            // still be used by pressing Enter or clicking Search.
+            if (locationTypeahead.getGeocodeDatum) {
+                locationTypeahead.getGeocodeDatum(null, function (geocodeDatum) {
+                    if (geocodeDatum) {
+                        manualUpdates.push(geocodeDatum);
+                    } else {
+                        manualUpdates.error(config.geocoder.errorString);
+                    }
+                });
+                return false;
+            } else {
+                return new Bacon.Error(config.geocoder.errorString);
+            }
         } else {
             // Blank input
             return false;

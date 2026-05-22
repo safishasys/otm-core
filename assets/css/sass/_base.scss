@@ -8,13 +8,13 @@ $base-font-size                 : 62.5%;
 
 // Colors
 $paper                          : #ffffff;
-$primary-color                  : #8baa3d !default; // OTM Green color
-$secondary-color                : #56abb2 !default; // OTM Teal color
-$success-color                  : #add142; // OTM Lime Green color
+$primary-color                  : #b8125d !default; // Climate Frontiers magenta
+$secondary-color                : #00a9e0 !default; // Climate Frontiers cyan
+$success-color                  : #49b96f; // Success green
 $warning-color                  : #e0c122; // Warning color
 $alert-color                    : #df4425; // OTM Red color
 
-$navbar-color                   : #42424a; // Navbar gray color
+$navbar-color                   : #11154a; // Climate Frontiers deep blue
 $well-color                     : #d1d2d4; // Well gray color
 
 $main-text-color                : #231f20; // Black text color
@@ -23,8 +23,8 @@ $light-gray-color               : #f1f2f2; // Light gray color
 
 // Button Colors
 $button-default                 : #f1f2f2;
-$button-primary                 : #8baa3d;
-$button-success                 : #add142;
+$button-primary                 : #b8125d;
+$button-success                 : #49b96f;
 $button-info                    : #5bc0de;
 $button-warning                 : #f0ad4e;
 $button-danger                  : #df4425;

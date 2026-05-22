@@ -509,7 +509,7 @@ def _get_row_data(row, field_names, merge_required, show_warnings):
 def _get_help_text(row_error):
     help_text = None
     if errors.is_itree_error_code(row_error['code']):
-        help_text = _('Please consult the OpenTreeMap Species Import '
+        help_text = _('Please consult the Species Import '
                       'Guide for information on resolving this error.')
     return help_text
 
@@ -775,10 +775,10 @@ def export_single_import(request, instance, import_type, import_event_id):
 
 def download_import_template(request, instance, import_type):
     if import_type == SpeciesImportEvent.import_type:
-        filename = 'OpenTreeMap_Species_Import_Template.csv'
+        filename = 'Climate_Frontiers_Species_Import_Template.csv'
         field_names = fields.title_case(fields.species.ALL)
     else:
-        filename = 'OpenTreeMap_Tree_Import_Template.csv'
+        filename = 'Climate_Frontiers_Tree_Import_Template.csv'
         ie = TreeImportEvent(instance=instance)
         field_names = ie.ordered_legal_fields_title_case()
 

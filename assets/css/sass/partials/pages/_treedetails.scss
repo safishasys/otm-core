@@ -2,7 +2,7 @@
 
 .tree-details {
     h3 {
-        color: #56abb2;
+        color: $secondary-color;
         font-size: 2.4rem;
         font-weight: 300;
         line-height: 3rem;
@@ -213,7 +213,7 @@
         background: transparent;
         display: block;
         opacity: 0.5;
-        color: #42424a;
+        color: $navbar-color;
         top: 38%;
 
         &.right {
@@ -222,14 +222,14 @@
         }
         &:hover {
             opacity: 0.9;
-            color: #42424a;
+            color: $navbar-color;
         }
         &.disabled {
             opacity: 0.05;
 
             &:hover {
                 opacity: 0.05;
-                color: #42424a;
+                color: $navbar-color;
             }
         }
 

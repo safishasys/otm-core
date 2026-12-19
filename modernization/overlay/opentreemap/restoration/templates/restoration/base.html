@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · Climate Care</title>
+<link rel="icon" href="/static/climatecare/cc.png">
+<style>{% include "restoration/style.css" %}</style></head>
+<body><header><nav><a href="/" aria-label="Climate Care home"><img src="/static/climatecare/Logo2.png" alt="Climate Care"></a>
+<a href="/restoration/">Restoration</a><a href="/">Tree maps</a>
+{% if user.is_authenticated %}<a class="right" href="/restoration/?manage=1">Workspace</a>{% else %}<a class="right" href="/accounts/login/?next=/restoration/">Sign in</a>{% endif %}</nav></header>
+<main>{% block content %}{% endblock %}</main>
+{% if rows != None %}
+{{ rows|json_script:"features" }}{{ outlines|json_script:"outlines" }}
+{{ shapes|json_script:"others" }}{{ outline|json_script:"outline" }}
+<script>{% include "restoration/map.js" %}</script>
+{% if action == 'site' or action == 'shape' or not action %}
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ maps_key|urlencode }}&amp;loading=async&amp;callback=startMap&amp;libraries=geometry"></script>
+{% endif %}{% endif %}
+</body></html>

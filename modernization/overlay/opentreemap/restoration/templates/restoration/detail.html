@@ -1,0 +1,17 @@
+{% extends "restoration/base.html" %}{% block content %}
+<a href="/restoration/{% if managed %}?manage=1{% endif %}">← All clusters</a>
+<div class="bar"><div><small>{{ c.project.name }} · 0.5 hectares</small><h1>{{ c.code }}</h1></div>
+{% if managed %}<div class="actions"><a class="btn" href="/restoration/edit/visit/{{ c.pk }}/">+ Record fieldwork</a>
+{% if is_owner %}<a href="/restoration/edit/shape/{{ c.pk }}/">Edit boundary</a>
+{% if active %}<a href="/restoration/edit/end/{{ c.pk }}/">End adoption</a>{% else %}<a href="/restoration/edit/adopt/{{ c.pk }}/">Assign partner</a>{% endif %}
+<form method="post" action="/restoration/publish/cluster/{{ c.pk }}/">{% csrf_token %}<button name="publish" value="{% if c.published %}no{% else %}yes{% endif %}">{% if c.published %}Hide{% else %}Publish{% endif %} cluster</button></form>
+{% endif %}</div>{% endif %}</div>
+<div class="columns"><section><div id="map"></div><h2>Adoption history</h2>
+{% for a in history %}<article>{% if a.partner.logo %}<img class="logo" alt="" src="/restoration/images/logo/{{ a.partner_id }}/">{% endif %}
+{% if a.partner.approved %}<a href="/restoration/partners/{{ a.partner.slug }}/">{{ a.partner.name }} ↗</a>{% else %}{{ a.partner.name }} · Draft{% endif %}
+<p>{{ a.start }} – {{ a.end|default:"Present" }}</p>{% if managed and is_owner %}{{ a.reference }} {% if a.proof %}<a href="/restoration/images/proof/{{ a.pk }}/">View agreement image</a>{% endif %}{% endif %}</article>{% empty %}<p>No public partner history.</p>{% endfor %}</section>
+<section><h2>Field journal</h2>{% for v in visits reversed %}<article><small>{{ v.date }} {% if managed and not v.published %}· Draft{% endif %}</small><h3>{{ v.get_kind_display }}</h3>
+{% for name,count in v.species.items %}<div class="bar">{{ name }} <b>{{ count }}</b></div>{% endfor %}
+{% if v.alive != None %}{{ v.alive }} original trees surviving{% endif %}<p>{{ v.notes }}</p>
+{% if v.photo %}<img class="photo" loading="lazy" src="/restoration/images/photo/{{ v.pk }}/" alt="Fieldwork on {{ v.date }}">{% endif %}
+{% if managed and is_owner %}<form method="post" action="/restoration/publish/visit/{{ v.pk }}/">{% csrf_token %}<button name="publish" value="{% if v.published %}no{% else %}yes{% endif %}">{% if v.published %}Hide this and later entries{% else %}Publish through this entry{% endif %}</button></form>{% endif %}</article>{% empty %}<p>No field records to show.</p>{% endfor %}</section></div>{% endblock %}

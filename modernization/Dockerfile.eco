@@ -1,0 +1,16 @@
+FROM golang:1.26-alpine AS build
+RUN apk add --no-cache build-base geos-dev
+WORKDIR /src
+COPY eco ./eco
+COPY ecorest ./ecorest
+COPY main.go .
+COPY data ./data
+ENV OTM_ECO_DATA_DIR=/src/data/
+RUN go mod init github.com/OpenTreeMap/otm-ecoservice && go get github.com/lib/pq@v1.10.9 github.com/ungerik/go-rest@v0.0.0-20170120132558-d72b2aafdddd && go mod tidy && go test ./eco && go build -o /service .
+FROM alpine:3.23
+RUN apk add --no-cache geos
+COPY --from=build /service /service
+COPY --from=build /src/go.mod /src/go.sum /versions/
+COPY data /data
+USER 65534
+CMD ["/service"]

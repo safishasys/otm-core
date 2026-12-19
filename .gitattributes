@@ -1,0 +1,4 @@
+# Preserve Linux script and configuration line endings on Windows checkouts.
+deployment/** text=auto eol=lf
+modernization/** text=auto eol=lf
+modernization/**/*.png binary

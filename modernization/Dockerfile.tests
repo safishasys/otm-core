@@ -1,0 +1,4 @@
+FROM modern-gis
+USER root
+RUN pip install selenium==4.34.2
+USER 1001:1001

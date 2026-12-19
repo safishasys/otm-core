@@ -1,0 +1,20 @@
+services:
+  baseline:
+    image: mapmytree-app:current
+    env_file: web.env
+    command: ["gunicorn","opentreemap.wsgi:application","-b","0.0.0.0:8000","--workers","2"]
+    volumes:
+      - ./routes.py:/app/opentreemap/treemap/routes.py:ro
+      - ./misc.py:/app/opentreemap/treemap/views/misc.py:ro
+      - ./landing.html:/app/opentreemap/treemap/templates/treemap/landing.html:ro
+      - ./provider.py:/app/opentreemap/provider.py:ro
+      - ./media:/srv/media
+      - ./static:/srv/static
+  preview:
+    image: nginx:alpine
+    ports: ["127.0.0.1:8081:80"]
+    volumes:
+      - ./preview.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static:/srv/static:ro
+      - ./media:/srv/media:ro
+    depends_on: [baseline]

@@ -1,0 +1,17 @@
+x-mail: &mail
+  environment:
+    DJANGO_SETTINGS_MODULE: mail_settings
+    PYTHONPATH: /opt/mail
+  volumes:
+    - type: bind
+      source: ./private/smtp.json
+      target: /run/secrets/smtp.json
+      read_only: true
+      bind:
+        create_host_path: false
+    - ./mail_settings.py:/opt/mail/mail_settings.py:ro
+services:
+  web:
+    <<: *mail
+  worker:
+    <<: *mail

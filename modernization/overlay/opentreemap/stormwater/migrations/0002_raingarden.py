@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+
+
+from django.db import models, migrations
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('stormwater', '0001_initial'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='RainGarden',
+            fields=[
+                ('polygonalmapfeature_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='stormwater.PolygonalMapFeature', on_delete=models.CASCADE)),
+            ],
+            options={
+                'abstract': False,
+            },
+            bases=('stormwater.polygonalmapfeature',),
+        ),
+    ]
+

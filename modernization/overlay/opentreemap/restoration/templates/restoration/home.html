@@ -1,0 +1,31 @@
+{% extends "restoration/base.html" %}
+{% block content %}
+<div class="bar"><div>
+<small>{% if partner %}Partner impact{% elif managed %}Field operations · includes drafts{% else %}Climate Care Africa · planting projects{% endif %}</small>
+<h1>{{ title }}</h1></div>
+{% if partner %}{% if partner.logo %}<img class="logo" src="/restoration/images/logo/{{ partner.pk }}/" alt="{{ partner.name }}">{% endif %}
+{% elif is_owner and managed %}<div class="actions"><a class="btn" href="/restoration/edit/site/">+ Add project</a><a class="btn secondary" href="/restoration/edit/partner/">+ Partner</a></div>{% endif %}</div>
+{% if partner %}<p>{{ partner.description }} {% if partner.website %}<a href="{{ partner.website }}" rel="noopener noreferrer">Visit partner ↗</a>{% endif %}</p>
+<p>Current portfolio · Includes all fieldwork on currently adopted clusters, including work before sponsorship.</p>{% endif %}
+<div class="metrics">
+<div><strong>{{ summary.adopted|floatformat:"-2" }}</strong>Hectares adopted</div>
+<div><strong>{{ summary.clusters }}</strong>Clusters</div>
+<div><strong>{{ summary.planted }}</strong>Original trees planted</div>
+<div><strong>{{ summary.replacements }}</strong>Replacements</div>
+<div><strong>{% if summary.survival != None %}{{ summary.survival }}%{% else %}—{% endif %}</strong>Survival · {{ summary.inspected }} inspected</div></div>
+<section class="atlas">
+<div class="canvas"><div id="map"></div><div class="key"><span>Available</span><span>Adopted</span><span>Planted</span><span>Monitored</span></div></div>
+<aside><div class="filters"><input id="search" type="search" placeholder="Search cluster, project or partner" aria-label="Search clusters"><select id="status" aria-label="Planting status"><option value="">All stages</option><option>Available</option><option>Adopted</option><option>Planted</option><option>Monitored</option></select></div>
+<div id="list">{% for r in rows %}<article data-index="{{ forloop.counter0 }}"><button class="locate">{{ r.properties.code }} · {{ r.properties.status }}</button><b>{{ r.properties.project }}</b><p>{{ r.properties.partner|default:"Available for adoption" }} · {{ r.properties.planted }} planted</p>
+<a href="{{ r.properties.url }}">Cluster details →</a></article>{% empty %}<div class="empty"><b>No clusters yet</b><p>{% if managed %}Add a planting area of at least 0.5 hectares to generate a cluster.{% else %}Published half-hectare planting areas will appear here.{% endif %}</p></div>{% endfor %}<p id="none" hidden>No matching clusters.</p></div></aside></section>
+<div class="bar"><p>Each cluster covers 0.5 ha. Tree symbols indicate planting, not individual tree locations or counts.<br>Totals include the full portfolio and exclude individual tree records.</p>
+<div class="actions">{% for fmt in formats %}<a download href="?{% if managed %}manage=1&amp;{% endif %}download={{ fmt }}">{{ fmt|upper }} ↓</a>{% endfor %}</div></div>
+{% if not partner %}
+<div class="columns"><section><h2>Planting projects</h2>
+{% for p in sites %}<article><b>{{ p.name }}</b><p>{{ p.sqm|floatformat:1 }} m² · {{ p.remaining }} ha unallocated</p>
+{% if managed and is_owner %}<div class="actions"><a href="/restoration/edit/team/{{ p.pk }}/">Team</a>
+<form method="post" action="/restoration/publish/project/{{ p.pk }}/">{% csrf_token %}<button name="publish" value="{% if p.published %}no{% else %}yes{% endif %}">{% if p.published %}Hide{% else %}Publish{% endif %} project &amp; clusters</button></form></div>{% endif %}</article>
+{% empty %}<p>No projects to show.</p>{% endfor %}</section>
+<section><h2>Planting partners</h2>{% for p in partners %}<article class="bar">{% if p.approved %}<a href="/restoration/partners/{{ p.slug }}/">{{ p.name }} ↗</a>{% else %}{{ p.name }} · Draft{% endif %}
+{% if is_owner and managed %}<a href="/restoration/edit/partner/{{ p.pk }}/">Edit</a>{% endif %}</article>{% empty %}<p>No partners to show.</p>{% endfor %}</section></div>{% endif %}
+{% endblock %}

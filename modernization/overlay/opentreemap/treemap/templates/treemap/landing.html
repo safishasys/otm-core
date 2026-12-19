@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_extra %}
+<style>
+  .public-inventory {margin: clamp(36px,10vh,100px) auto 0; max-width: 700px; padding: 0 22px 48px; text-align: center; color: #303035}
+  .public-inventory h1 {font-size: clamp(28px,4vw,42px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; color: inherit}
+  .public-inventory p {font-size: 17px; line-height: 1.55; margin: 16px auto 26px; color: #505056}
+  .public-inventory a {display: inline-flex; align-items: center; padding: 14px 26px; background: #006738; color: white; font-weight: 600; font-size: 17px; border-radius: 6px; text-decoration: none}
+  .public-inventory a:hover, .public-inventory a:focus {background: #004d2a; color: white}
+  .public-inventory a:focus {outline: 3px solid #f15c2b; outline-offset: 4px}
+  .public-inventory a::after {content: ""; margin-left: 16px; width: 9px; height: 9px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg)}
+  .public-inventory ul {list-style: none; margin: 22px 0; padding: 0}
+  .public-inventory li {margin: 10px 0}
+  .wrapper:has(.public-inventory) {overflow-y: auto}
+</style>
+{% endblock %}
+{% block content %}
+<main class="public-inventory">
+  <a href="/restoration/" style="margin-bottom:24px">{% trans "Restoration map" %}</a>
+  {% if select_map %}
+    <h1>{% trans "Choose a map" %}</h1>
+    <ul>
+    {% for item in public_maps %}
+      <li><a href="{% url 'map' instance_url_name=item.url_name %}">{{ item.name }}</a></li>
+    {% endfor %}
+    </ul>
+  {% elif public_maps %}
+    <h1>{% trans "Find trees near you" %}</h1>
+    <p>{% trans "Explore planting sites and search for trees by species or location." %}</p>
+    <a href="{% if public_maps|length == 1 %}{% url 'map' instance_url_name=public_maps.0.url_name %}{% else %}?maps=1{% endif %}">{% trans "Explore Map" %}</a>
+  {% else %}
+    <h1>{% trans "Tree maps" %}</h1>
+    <p>{% trans "No public maps are available yet." %}</p>
+  {% endif %}
+</main>
+{% endblock %}

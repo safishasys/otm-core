@@ -1,0 +1,53 @@
+x-app: &app
+  image: modern-gis
+  env_file: web.env
+  environment: {HOME: /tmp}
+  restart: unless-stopped
+  volumes:
+    - ./app:/app:ro
+    - ./provider.py:/app/opentreemap/provider.py:ro
+    - ./media:/srv/media
+    - ./static:/srv/static
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+services:
+  web:
+    <<: *app
+    command: ["gunicorn","opentreemap.wsgi:application","--bind","0.0.0.0:8000","-w","2","-t","90"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 15s
+  worker:
+    <<: *app
+    command: ["celery","-A","opentreemap","worker","-l","INFO","-c","2"]
+    healthcheck:
+      test: ["CMD-SHELL","celery -A opentreemap inspect ping --timeout=5 | grep pong"]
+      interval: 40s
+  preview:
+    image: nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+    ports: ["127.0.0.1:8081:80"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static:/srv/static:ro
+      - ./media:/srv/media:ro
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+  eco:
+    image: modern-eco
+    healthcheck:
+      test: ["CMD-SHELL", "nc -w 3 127.0.0.1 13000 </dev/null"]
+      interval: 15s
+    restart: unless-stopped
+    env_file: web.env
+    environment: {OTM_DB_HOST: db, OTM_DB_USER: otm, OTM_DB_NAME: ci, OTM_ECO_DATA_DIR: /data/, OTM_ECO_HOST: "0.0.0.0", OTM_ECO_PORT: "13000", PGSSLMODE: disable}
+  tiles:
+    <<: *app
+    command: ["gunicorn","tiles:application","--bind","0.0.0.0:4000","-w","2","-t","45"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; socket.create_connection(('127.0.0.1',4000)).close()"]
+      interval: 15s

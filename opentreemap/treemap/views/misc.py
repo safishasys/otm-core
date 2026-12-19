@@ -221,6 +221,21 @@ def compile_scss(request):
     return sass.compile(string=scss, include_paths=[settings.SCSS_ROOT])
 
 
+def public_instances():
+    return Instance.objects.filter(is_public=True).filter(
+        get_viewable_instances_filter())
+
+
+def landing_page(request):
+    maps = list(public_instances().order_by('name', 'pk')
+                .values('name', 'url_name'))
+    return render(request, 'treemap/landing.html', {
+        'public_maps': maps,
+        'select_map': len(maps) > 1 and request.GET.get('maps') == '1',
+        'last_instance': None,
+    })
+
+
 def public_instances_geojson(request):
     def instance_geojson(instance):
         return {
@@ -239,11 +254,7 @@ def public_instances_geojson(request):
             }
         }
 
-    instances = (Instance.objects
-                 .filter(is_public=True)
-                 .filter(get_viewable_instances_filter()))
-
-    return [instance_geojson(instance) for instance in instances]
+    return [instance_geojson(instance) for instance in public_instances()]
 
 
 def error_page(status_code):

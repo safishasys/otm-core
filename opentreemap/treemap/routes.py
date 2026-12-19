@@ -60,7 +60,7 @@ static_page = do(
 instance_not_available = render_template(
     'treemap/instance_not_available.html')()
 
-landing_page = render_template('base.html')()
+landing_page = misc_views.landing_page
 
 unsupported_page = render_template('treemap/unsupported.html')()
 

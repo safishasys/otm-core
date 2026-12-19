@@ -1,0 +1,15 @@
+FROM node:8-buster
+RUN echo 'deb https://archive.debian.org/debian buster main' >/etc/apt/sources.list && apt-get -o Acquire::Check-Valid-Until=false update && apt-get install -y libpango1.0-dev libcairo2-dev libgif-dev
+RUN apt-get install -y libmapnik-dev mapnik-utils
+ENV JOBS=2
+WORKDIR /tiler
+COPY . .
+RUN sed -i 's/registry.yarnpkg.com/registry.npmjs.org/g' yarn.lock && \
+    node -e "let p=require('./package.json');p.resolutions={mapnik:'3.7.2'};require('fs').writeFileSync('package.json',JSON.stringify(p))" && \
+    yarn install --production --ignore-engines --ignore-scripts && node -e "if(require('mapnik/package.json').version!=='3.7.2')process.exit(1)"
+RUN npm rebuild canvas mapnik zipfile --unsafe-perm
+RUN npm rebuild gdal hiredis sqlite3 --unsafe-perm --shared_gdal=true --sqlite=/usr --build-from-source
+RUN cd node_modules/canvas && node /usr/local/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js rebuild --nodedir=/usr/local && node -e "require('./')"
+RUN node -e "require('windshaft')"
+USER node
+CMD ["node","server.js"]
